@@ -1,6 +1,6 @@
 import { Router } from "express";
 import * as activityController from '../controllers/activity.controller.js';
-import { isAuthenticated } from '../middlewares/auth.middleware.js'
+import { isAuthenticated } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
