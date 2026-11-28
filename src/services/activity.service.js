@@ -2,6 +2,8 @@ import Activity from '../models/Activity.js';
 import AppError from '../utils/AppError.js';
 import { isFutureDate } from '../utils/validators.js';
 import { isOwnerOrAdmin } from '../utils/permissions.js';
+import { canJoinActivity } from '../utils/activityRules.js';
+
 
 // Los campos que se pueden modificar. Nunca creator ni participants
 const EDITABLE_FIELDS = ['title', 'description', 'city', 'category', 'date', 'maxParticipants'];
@@ -87,4 +89,60 @@ export async function updateActivity(id, changes, user) {
 export async function deleteActivity(id, user) {
     const activity = await findOwnActivity(id, user);
     await activity.deleteOne();
+}
+
+// Apunta al usuario a la actividad, comprobando las reglas en una sola operación
+export async function joinActivity(id, userId) {
+    // Actualización atómica: solo añade al participante si se cumplen TODAS las reglas
+    const updated = await Activity.findOneAndUpdate(
+        {
+            _id: id,
+            date: { $gt: new Date() }, // 1. no ha pasado
+            creator: { $ne: userId }, // 2. no es su propia actividad
+            'participants.user': { $ne: userId }, // 3. no está ya apuntado
+            $expr: { $lt: [{ $size: '$participants' }, '$maxParticipants'] }, // 4. hay plazas
+        },
+        { $push: { participants: { user: userId } } },
+        { new: true } // devuelve la actividad ya actualizada
+    );
+
+    if (updated) {
+        return updated;
+    }
+
+    // No se ha apuntado: averiguamos por qué para dar un mensaje claro
+    const activity = await Activity.findById(id);
+    if (!activity) {
+        throw new AppError('Esa actividad no existe', 404);
+    }
+
+    const reason = canJoinActivity(activity, userId);
+    throw new AppError(reason ?? 'No se ha podido completar la inscripción, inténtalo de nuevo', 400);
+}
+
+// Quita al usuario de los participantes de la actividad
+export async function leaveActivity(id, userId) {
+    const updated = await Activity.findOneAndUpdate(
+        { _id: id, 'participants.user': userId }, // solo si está apuntado
+        { $pull: { participants: { user: userId } } },
+        { new: true }
+    );
+
+    if (updated) {
+        return updated;
+    }
+
+    // No se ha quitado: o la actividad no existe, o no estaba apuntado
+    const exists = await Activity.exists({ _id: id });
+    if (!exists) {
+        throw new AppError('Esa actividad no existe', 404);
+    }
+    throw new AppError('No estás apuntado a esta actividad', 400);
+}
+
+// Lista las actividades en las que participa el usuario, las más próximas primero
+export async function getJoinedActivities(userId) {
+    return Activity.find({ 'participants.user': userId })
+        .populate('creator', 'name')
+        .sort({ date: 1 });
 }

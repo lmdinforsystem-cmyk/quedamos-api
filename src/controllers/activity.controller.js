@@ -38,3 +38,24 @@ export async function remove(req, res) {
     await activityService.deleteActivity(req.params.id, req.user);
     res.status(200).json({ message: 'Actividad eliminada' });
 }
+
+// POST /api/activities/:id/join
+// Apunta al usuario logueado a la actividad
+export async function join(req, res) {
+  const activity = await activityService.joinActivity(req.params.id, req.user.id);
+  res.status(200).json({ message: 'Te has apuntado a la actividad', activity });
+}
+
+// DELETE /api/activities/:id/leave
+// Cancela la participación del usuario logueado
+export async function leave(req, res) {
+  const activity = await activityService.leaveActivity(req.params.id, req.user.id);
+  res.status(200).json({ message: 'Has cancelado tu participación', activity });
+}
+
+// GET /api/activities/joined
+// Lista las actividades en las que participa el usuario logueado
+export async function joined(req, res) {
+  const activities = await activityService.getJoinedActivities(req.user.id);
+  res.status(200).json({ activities });
+}
