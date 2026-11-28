@@ -3,6 +3,7 @@ import AppError from '../utils/AppError.js';
 import { isFutureDate } from '../utils/validators.js';
 import { isOwnerOrAdmin } from '../utils/permissions.js';
 import { canJoinActivity } from '../utils/activityRules.js';
+import { buildActivityFilter } from '../utils/filters.js';
 
 
 // Los campos que se pueden modificar. Nunca creator ni participants
@@ -22,9 +23,10 @@ export async function createActivity(data, userId) {
     });
 }
 
-// Lista todas las actividades, las más próximas primero
-export async function getActivities() {
-    return Activity.find().populate('creator', 'name').sort({ date: 1 });
+// Lista las actividades, filtradas por los query params, las más próximas primero
+export async function getActivities(query) {
+  const filter = buildActivityFilter(query);
+  return Activity.find(filter).populate('creator', 'name').sort({ date: 1 });
 }
 
 // Devuelve una actividad con el nombre de su creador y de sus participantes

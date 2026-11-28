@@ -1,9 +1,10 @@
 import * as activityService from '../services/activity.service.js';
 
 // GET /api/activities
+// GET /api/activities?city=&category=&available=
 export async function list(req, res) {
-    const activities = await activityService.getActivities();
-    res.status(200).json({ activities });
+  const activities = await activityService.getActivities(req.query);
+  res.status(200).json({ activities });
 }
 
 // GET /api/activities/:id

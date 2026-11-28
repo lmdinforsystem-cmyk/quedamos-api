@@ -1,15 +1,5 @@
 import mongoose from 'mongoose';
-
-// Categorías permitidas. Las exportamos para reutilizarlas (por ejemplo, en los filtros)
-export const CATEGORIES = [
-  'deporte',
-  'cultura',
-  'ocio',
-  'gastronomia',
-  'juegos',
-  'citas',
-  'otros',
-];
+import { CATEGORIES } from '../config/constants.js';
 
 // Subesquema de un participante. No es una colección:
 // vive dentro de cada actividad (embebido)
@@ -53,7 +43,7 @@ const activitySchema = new mongoose.Schema(
       required: [true, 'La categoría es obligatoria'],
       lowercase: true,
       enum: {
-        values: CATEGORIES,
+        values: CATEGORIES, // la lista viene de config/constants.js
         message: 'La categoría no es válida',
       },
     },
@@ -83,7 +73,8 @@ const activitySchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true, versionKey: false, id: false}, // incluye los campos virtuales al responder
+    // virtuals: incluye availableSpots; versionKey e id: ocultan __v y el id duplicado
+    toJSON: { virtuals: true, versionKey: false, id: false },
   }
 );
 
