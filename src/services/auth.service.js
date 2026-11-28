@@ -7,6 +7,11 @@ import { generateToken } from '../utils/token.js';
 // Cuántas veces se aplica el algoritmo
 const SALT_ROUNDS = 10;
 
+// Cifra una contraseña con bcrypt. La usan el registro y el script del admin
+export function hashPassword(password) {
+  return bcrypt.hash(password, SALT_ROUNDS);
+}
+
 //Devuelve solo los datos públicos del usuario
 function toPublicUser(user) {
   return {
@@ -25,8 +30,8 @@ export async function registerUser({ name, email, password }) {
     throw new AppError(passwordError, 400);
   }
 
-  //2.Generar el hash 
-  const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+    // 2. Generamos el hash de la contraseña
+  const hashedPassword = await hashPassword(password);
 
   //3.Guardar el usuario el rol es "user" siempre
   const user = await User.create({ name, email, password: hashedPassword });
