@@ -1,9 +1,31 @@
 import AppError from '../utils/AppError.js';
 
-//Ninguna ruta coincide  con la petición -> 404
+/**
+ * Si ninguna ruta ha respondido, la ruta no existe: responde 404.
+ *
+ * @param {Object} req - La petición de Express
+ * @param {Object} res - Responde con un 404 en JSON
+ */
 export function notFound(req, res) {
     res.status(404).json({ error: 'Ruta no encontrada' });
 }
+
+/**
+ * Manejador de errores centralizado.
+ *
+ * Traduce cada tipo de error a una respuesta { error }:
+ * AppError → su código · ValidationError → 400 · código 11000 → 409 ·
+ * CastError → 400 · JSON mal escrito → 400 · cualquier otro → 500 (sin detalles).
+ *
+ * Express lo reconoce como manejador de errores porque recibe 4 parámetros.
+ * Va el ÚLTIMO en app.js.
+ *
+ * @param {Error} err - El error lanzado (throw) o pasado con next(error)
+ * @param {Object} req - No lo usa
+ * @param {Object} res - Responde con el código y el mensaje correspondientes
+ * @param {Function} next - Obligatorio en la firma (4 parámetros), aunque no se use
+ */
+// eslint-disable-next-line no-unused-vars
 
 export function errorHandler(err, req, res, next) {
     //erores propios lanzados desde los servicios

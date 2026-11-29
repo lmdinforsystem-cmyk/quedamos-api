@@ -1,14 +1,30 @@
 import AppError from './AppError.js';
 import { isCategory } from '../config/constants.js';
 
-// Escapa los caracteres especiales de las expresiones regulares (. * + ? ( ) ...)
-// para que el texto del usuario se busque tal cual
+/**
+ * Escapa los caracteres especiales de las expresiones regulares,
+ * para que el texto del usuario se busque tal cual.
+ *
+ * @param {string} text - El texto que escribió el usuario
+ * @returns {string} El texto con los caracteres especiales escapados
+ * @example
+ * escapeRegex('.*') // '\\.\\*'
+ */
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
-
-// Convierte los query params en un filtro de MongoDB.
-// Lanza un AppError 400 si algún valor no es válido
+/**
+ * Convierte los query params del listado en un filtro de MongoDB.
+ *
+ * @param {Object} [query={}] - Los query params (req.query)
+ * @param {string} [query.city] - Ciudad exacta, sin distinguir mayúsculas
+ * @param {string} [query.category] - Una de las CATEGORIES
+ * @param {"true"|"false"} [query.available] - "true" para ver solo las que tienen plazas
+ * @returns {Object} El filtro para Activity.find()
+ * @throws {AppError} 400 si algún valor no es válido
+ * @example
+ * buildActivityFilter({ category: 'cultura' }) // { category: 'cultura' }
+ */
 export function buildActivityFilter(query = {}) {
   const filter = {};
   const { city, category, available } = query;
