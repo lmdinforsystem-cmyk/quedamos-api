@@ -1,0 +1,30 @@
+# Documentación Swagger (OpenAPI) de /api/admin
+
+paths:
+  /api/admin/users:
+    get:
+      summary: Listar los usuarios registrados (solo admin)
+      tags:
+        - Admin
+      responses:
+        "200":
+          description: Lista de usuarios, los más recientes primero (sin contraseñas)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminUser"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: El usuario no es admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No tienes permiso para realizar esta acción

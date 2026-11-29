@@ -1,0 +1,210 @@
+# Documentación Swagger (OpenAPI) de /api/activities y las participaciones
+
+paths:
+  /api/activities:
+    get:
+      summary: Listar actividades (las más próximas primero)
+      tags:
+        - Actividades
+      security: []
+      parameters:
+        - in: query
+          name: city
+          description: Ciudad exacta, sin distinguir mayúsculas
+          schema:
+            type: string
+            example: Bilbao
+        - in: query
+          name: category
+          description: Solo las actividades de esta categoría
+          schema:
+            $ref: "#/components/schemas/Category"
+        - in: query
+          name: available
+          description: '"true" para ver solo las actividades con plazas libres'
+          schema:
+            type: string
+            enum: ["true", "false"]
+      responses:
+        "200":
+          description: Lista de actividades
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activities:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Activity"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+    post:
+      summary: Crear una actividad
+      description: El creador sale del token. Si se envían "creator" o "participants", se ignoran.
+      tags:
+        - Actividades
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityInput"
+      responses:
+        "201":
+          $ref: "#/components/responses/ActivityOk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /api/activities/joined:
+    get:
+      summary: Ver las actividades en las que participo
+      tags:
+        - Participaciones
+      responses:
+        "200":
+          description: Actividades en las que participa el usuario del token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activities:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Activity"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  "/api/activities/{id}":
+    get:
+      summary: Ver una actividad con su creador y sus participantes
+      tags:
+        - Actividades
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/ActivityId"
+      responses:
+        "200":
+          $ref: "#/components/responses/ActivityOk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      summary: Modificar una actividad (solo su creador o un admin)
+      description: Solo se cambian los campos enviados. No se pueden dejar menos plazas que participantes apuntados.
+      tags:
+        - Actividades
+      parameters:
+        - $ref: "#/components/parameters/ActivityId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityUpdate"
+      responses:
+        "200":
+          $ref: "#/components/responses/ActivityOk"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Borrar una actividad (solo su creador o un admin)
+      description: Sus participantes, al estar embebidos, se borran con ella.
+      tags:
+        - Actividades
+      parameters:
+        - $ref: "#/components/parameters/ActivityId"
+      responses:
+        "200":
+          description: Actividad eliminada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Actividad eliminada
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  "/api/activities/{id}/join":
+    post:
+      summary: Apuntarse a una actividad
+      description: "Reglas: la actividad no ha pasado, no es tuya, no estás ya apuntado y quedan plazas. Se comprueban con una actualización atómica."
+      tags:
+        - Participaciones
+      parameters:
+        - $ref: "#/components/parameters/ActivityId"
+      responses:
+        "200":
+          description: Te has apuntado a la actividad
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Te has apuntado a la actividad
+                  activity:
+                    $ref: "#/components/schemas/Activity"
+        "400":
+          description: Regla incumplida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: La actividad está completa
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  "/api/activities/{id}/leave":
+    delete:
+      summary: Cancelar la participación
+      tags:
+        - Participaciones
+      parameters:
+        - $ref: "#/components/parameters/ActivityId"
+      responses:
+        "200":
+          description: Has cancelado tu participación
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Has cancelado tu participación
+                  activity:
+                    $ref: "#/components/schemas/Activity"
+        "400":
+          description: No estabas apuntado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No estás apuntado a esta actividad
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"

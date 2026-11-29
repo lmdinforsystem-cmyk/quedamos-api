@@ -1,0 +1,251 @@
+# Piezas reutilizables de la documentación: parámetros, esquemas y respuestas
+
+components:
+  parameters:
+    ActivityId:
+      in: path
+      name: id
+      required: true
+      description: Id de la actividad (ObjectId de 24 caracteres)
+      schema:
+        type: string
+        example: 6b0747928f097795ca9915bb
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Esa actividad no existe
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 6b04950cbdb6f84dbd97d09b
+        name:
+          type: string
+          example: Ana
+        email:
+          type: string
+          example: ana@gmail.com
+        role:
+          type: string
+          enum: [user, admin]
+          example: user
+
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          example: Ana
+        email:
+          type: string
+          example: ana@gmail.com
+        password:
+          type: string
+          description: Mínimo 8 caracteres, con al menos una letra y un número
+          example: segura123
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          example: ana@gmail.com
+        password:
+          type: string
+          example: segura123
+
+    UserRef:
+      type: object
+      description: Usuario referenciado y poblado con populate (solo el nombre)
+      properties:
+        _id:
+          type: string
+          example: 6b04950cbdb6f84dbd97d09b
+        name:
+          type: string
+          example: Ana
+
+    Participant:
+      type: object
+      description: Subdocumento embebido dentro de la actividad
+      properties:
+        user:
+          $ref: "#/components/schemas/UserRef"
+        joinedAt:
+          type: string
+          format: date-time
+          example: "2026-11-28T10:00:00.000Z"
+
+    Activity:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6b0747928f097795ca9915bb
+        title:
+          type: string
+          example: Ruta de senderismo
+        description:
+          type: string
+          example: Ruta sencilla para conocer gente
+        city:
+          type: string
+          example: Bilbao
+        category:
+          $ref: "#/components/schemas/Category"
+        date:
+          type: string
+          format: date-time
+          example: "2027-01-15T10:00:00.000Z"
+        maxParticipants:
+          type: integer
+          minimum: 2
+          maximum: 50
+          example: 8
+        creator:
+          $ref: "#/components/schemas/UserRef"
+        participants:
+          type: array
+          items:
+            $ref: "#/components/schemas/Participant"
+        availableSpots:
+          type: integer
+          description: Campo virtual (plazas menos participantes), no se guarda
+          example: 7
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ActivityInput:
+      type: object
+      required: [title, city, category, date, maxParticipants]
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Ruta de senderismo
+        description:
+          type: string
+          maxLength: 1000
+          example: Ruta sencilla para conocer gente
+        city:
+          type: string
+          example: Bilbao
+        category:
+          $ref: "#/components/schemas/Category"
+        date:
+          type: string
+          format: date-time
+          description: Debe ser una fecha futura
+          example: "2027-01-15T10:00:00Z"
+        maxParticipants:
+          type: integer
+          minimum: 2
+          maximum: 50
+          example: 8
+
+    ActivityUpdate:
+      type: object
+      description: Solo se cambian los campos que se envían. creator y participants se ignoran
+      properties:
+        title:
+          type: string
+          example: Ruta por Artxanda
+        description:
+          type: string
+        city:
+          type: string
+        category:
+          $ref: "#/components/schemas/Category"
+        date:
+          type: string
+          format: date-time
+          description: Si se envía, debe ser futura
+        maxParticipants:
+          type: integer
+          minimum: 2
+          maximum: 50
+          description: No puede ser menor que el número de participantes apuntados
+          example: 10
+
+    AdminUser:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6b04950cbdb6f84dbd97d09b
+        name:
+          type: string
+          example: Ana
+        email:
+          type: string
+          example: ana@gmail.com
+        role:
+          type: string
+          enum: [user, admin]
+        createdAt:
+          type: string
+          format: date-time
+
+  responses:
+    ActivityOk:
+      description: La actividad
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              activity:
+                $ref: "#/components/schemas/Activity"
+    BadRequest:
+      description: Datos no válidos, id con formato incorrecto o regla de negocio incumplida
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: La fecha debe ser una fecha válida y futura
+    Unauthorized:
+      description: Sin token, o token falso o caducado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: No hay token de autenticación
+    Forbidden:
+      description: Token válido, pero sin permiso
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Solo el creador o un admin pueden gestionar esta actividad
+    NotFound:
+      description: El recurso no existe
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Esa actividad no existe
+    Conflict:
+      description: El valor ya existe
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Ya existe un registro con ese email
