@@ -12,7 +12,7 @@
 			"name": "Auth",
 			"item": [
 				{
-					"name": "Registro",
+					"name": "Registro Ana",
 					"request": {
 						"method": "POST",
 						"header": [],
@@ -44,11 +44,14 @@
 				{
 					"name": "Registro Luis",
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "POST",
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Ana\",\n  \"email\": \"ana@gmail.com\",\n  \"password\": \"segura123\"\n}",
+							"raw": "{\n  \"name\": \"Luis\",\n  \"email\": \"luis@gmail.com\",\n  \"password\": \"segura123\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -290,6 +293,98 @@
 					"response": []
 				},
 				{
+					"name": "Login Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const body = pm.response.json();",
+									"if (body.token) {",
+									"  pm.collectionVariables.set('tokenAdmin', body.token);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@quedamos.com\",\n  \"password\": \"Admin1234\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login Hacker",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const body = pm.response.json();",
+									"if (body.token) {",
+									"  pm.collectionVariables.set('tokenHacker', body.token);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"hacker@gmail.com\",\n  \"password\": \"segura123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Login - contraseña incorrecta",
 					"request": {
 						"method": "POST",
@@ -416,12 +511,80 @@
 			"item": [
 				{
 					"name": "Crear actividad",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const body = pm.response.json();",
+									"if (body.activity) {",
+									"  pm.collectionVariables.set('activityId', body.activity._id);",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"method": "POST",
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\": \"Ruta de senderismo\",\n  \"description\": \"Ruta sencilla para conocer gente\",\n  \"city\": \"Bilbao\",\n  \"category\": \"deporte\",\n  \"date\": \"2027-01-15T10:00:00Z\",\n  \"maxParticipants\": 8\n}",
+							"raw": "{\n  \"title\": \"Ruta por Artxanda\",\n  \"maxParticipants\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear actividad sin script",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenLuis}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Quedada para tomar café\",\n  \"description\": \"Conocer gente nueva y charlar un rato\",\n  \"city\": \"Getxo\",\n  \"category\": \"citas\",\n  \"date\": \"2027-01-28T17:00:00Z\",\n  \"maxParticipants\": 5\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -633,9 +796,21 @@
 				},
 				{
 					"name": "Listar",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
 					"request": {
 						"method": "GET",
 						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
 						"url": {
 							"raw": "http://localhost:3001/api/activities",
 							"protocol": "http",
@@ -646,6 +821,174 @@
 							"path": [
 								"api",
 								"activities"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filtrar por ciudad",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities?city=bilbao",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities"
+							],
+							"query": [
+								{
+									"key": "city",
+									"value": "bilbao"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filtrar por categoría",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities?city=Bilbao&category=deporte",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities"
+							],
+							"query": [
+								{
+									"key": "city",
+									"value": "Bilbao"
+								},
+								{
+									"key": "category",
+									"value": "deporte"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filtrar - categoría inválida",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities?category=pesca",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "pesca"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filtrar con plazas",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities?available=true",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities"
+							],
+							"query": [
+								{
+									"key": "available",
+									"value": "true"
+								}
 							]
 						}
 					},
@@ -722,8 +1065,30 @@
 				{
 					"name": "Modificar actividad",
 					"request": {
-						"method": "GET",
-						"header": []
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"Ruta por Artxanda\",\n\"maxParticipants\":10}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}"
+							]
+						}
 					},
 					"response": []
 				},
@@ -737,7 +1102,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\"title\":\"Ruta por Artxanda\",\"maxParticipants\":10}",
+							"raw": "{\"title\":\"Hackeada\"}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -803,32 +1168,120 @@
 				{
 					"name": "Modificar - fecha pasada",
 					"request": {
-						"method": "GET",
-						"header": []
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"date\":\"2025-01-01T10:00:00Z\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}"
+							]
+						}
 					},
 					"response": []
 				},
 				{
 					"name": "Modificar - categoría inválida",
 					"request": {
-						"method": "GET",
-						"header": []
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\":\"pesca\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}"
+							]
+						}
 					},
 					"response": []
 				},
 				{
 					"name": "Modificar - cambiar creador",
 					"request": {
-						"method": "GET",
-						"header": []
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"creator\":\"6749c1bbbbbbbbbbbbbbbbbb\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}"
+							]
+						}
 					},
 					"response": []
 				},
 				{
 					"name": "Modificar - no existe",
 					"request": {
-						"method": "GET",
-						"header": []
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"Nada\"} ",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities/6749c0aaaaaaaaaaaaaaaaaa",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"6749c0aaaaaaaaaaaaaaaaaa"
+							]
+						}
 					},
 					"response": []
 				}
@@ -853,7 +1306,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:3001/api/activities/6b074dfd717582e978c6ea40",
+							"raw": "http://localhost:3001/api/activities/6b0a885808ab697bc21a11c0",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -862,7 +1315,7 @@
 							"path": [
 								"api",
 								"activities",
-								"6b074dfd717582e978c6ea40"
+								"6b0a885808ab697bc21a11c0"
 							]
 						}
 					},
@@ -911,8 +1364,393 @@
 				{
 					"name": "Borrar - ya borrada",
 					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/6b074dfd717582e978c6ea40",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"6b074dfd717582e978c6ea40"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin",
+			"item": [
+				{
+					"name": "Admin - listar usuarios",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
-						"header": []
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/admin/users",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"admin",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Admin - modificar actividad de Ana",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"description\":\"Revisada por el admin\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Admin - borrar actividad de otro",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/6b0b2c54628018c874316226",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"6b0b2c54628018c874316226"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Participaciones",
+			"item": [
+				{
+					"name": "Apuntarse - sin token",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}/join",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}",
+								"join"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Apuntarse - a la propia",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}/join",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}",
+								"join"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Apuntarse",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenLuis}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}/join",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}",
+								"join"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Apuntarse - dos veces",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenLuis}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}/join",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}",
+								"join"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Apuntarse - no existe",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenLuis}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/6749c0aaaaaaaaaaaaaaaaaa/join",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"6749c0aaaaaaaaaaaaaaaaaa",
+								"join"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Apuntarse a Cine y cena - Luis",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenLuis}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/6b0a887c08ab697bc21a11c1/join",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"6b0a887c08ab697bc21a11c1",
+								"join"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Apuntarse a Cine y cena - Admin",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenHacker}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/6b0a887c08ab697bc21a11c1/join",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"6b0a887c08ab697bc21a11c1",
+								"join"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actividades-Luis",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenLuis}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/joined",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"joined"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancelar-Actv.",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenLuis}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3001/api/activities/{{activityId}}/leave",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "3001",
+							"path": [
+								"api",
+								"activities",
+								"{{activityId}}",
+								"leave"
+							]
+						}
 					},
 					"response": []
 				}
@@ -988,11 +1826,19 @@
 			"value": ""
 		},
 		{
-			"key": "tokenLuis",
+			"key": "tokenAdmin",
+			"value": ""
+		},
+		{
+			"key": "tokenHacker",
 			"value": ""
 		},
 		{
 			"key": "token",
+			"value": ""
+		},
+		{
+			"key": "tokenHacker",
 			"value": ""
 		},
 		{
