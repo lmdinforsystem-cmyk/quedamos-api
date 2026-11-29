@@ -6,6 +6,7 @@ API REST para organizar actividades y conocer gente. Los usuarios publican plane
 
 Autora: Leticia Medina
 
+📄 **Memoria del proyecto:** [docs/MEMORIA.pdf](./docs/MEMORIA.pdf)
 ---
 
 ## Requisitos
